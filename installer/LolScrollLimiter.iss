@@ -2,7 +2,7 @@
 ; Build: installer\build.ps1 (the program files must be in out\app first).
 
 #define AppName "LoL & Doomscroll Limiter"
-#define AppVersion "1.8.2"
+#define AppVersion "1.8.3"
 #define DevExtensionId "iidlgdeiobckahalgoabbobfdlefkagi"
 #define StoreExtensionId "mkoeoadekdfnbjpmhiabpjlmhdoimcml"
 
