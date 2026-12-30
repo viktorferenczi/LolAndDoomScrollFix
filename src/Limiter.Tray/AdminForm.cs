@@ -1,8 +1,10 @@
 using System.Drawing;
 using System.Globalization;
 using System.Diagnostics;
+using System.Text.Json;
 using Limiter.Core;
 using Limiter.Protocol;
+using Microsoft.Data.Sqlite;
 
 namespace Limiter.Tray;
 
@@ -134,7 +136,17 @@ public sealed class AdminForm : Form
 
     private void LoadFromFile()
     {
-        var (s, warning) = SettingsFile.Load(_path);
+        LimitSettings s;
+        string? warning;
+        try
+        {
+            using var store = new UsageStore(SettingsVault.DatabasePathFor(_path));
+            (s, warning) = new SettingsVault(store, _path).Load();
+        }
+        catch (Exception ex) when (ex is SqliteException or JsonException)
+        {
+            (s, warning) = (LimitSettings.Default, Loc.T("The saved limits cannot be read, so the editor starts with the defaults: ", "A mentett korlátok nem olvashatók, ezért az alapértékekkel indul a szerkesztő: ") + ex.Message);
+        }
         if (warning is not null) MessageBox.Show(this, warning, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         _rolling.Checked = s.ResetMode == ResetMode.Rolling;
@@ -191,9 +203,10 @@ public sealed class AdminForm : Form
 
         try
         {
-            SettingsFile.Save(_path, settings);
+            using var store = new UsageStore(SettingsVault.DatabasePathFor(_path));
+            new SettingsVault(store, _path).Save(settings);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
             MessageBox.Show(this, Loc.T("Saving the settings failed:\n", "A beállítások mentése nem sikerült:\n") + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;

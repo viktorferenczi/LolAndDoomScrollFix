@@ -78,6 +78,10 @@ For installation and verification see the guides linked below.
 
 The published releases can be downloaded from the [releases page](https://github.com/viktorferenczi/LolAndDoomScrollFix/releases) (the installer, the extension packages and the checksums). The tray application's "Check for updates" button installs the latest one. The list starts with the newest.
 
+### 1.8.3 - 2026-12-30
+
+- **Fix: the limits could be loosened by editing `limits.json` by hand**, without the admin password. The limits in effect are now stored in the service's database, and the file is only a copy: a change made by hand has no effect, it is reverted within 30 seconds, and the tray shows a warning. Use the Admin settings to change the limits. The update takes over the existing limits once, so check them in the Admin settings after updating.
+
 ### 1.8.2 - 2026-11-13
 
 - **Fix: a free weekend is entirely free, from Saturday 00:00 to Sunday 23:59.** With a daily reset the weekend used to start and end at the reset hour (e.g. Saturday 03:00 to Monday 03:00), and since 1.8.0 banned hours also applied on a free weekend, including a Friday-night period running into Saturday. Now, when the limits do not apply on weekends, nothing is limited or banned on calendar Saturday and Sunday. In the installer and the admin settings, Saturday's and Sunday's banned hours are grey then.
@@ -266,6 +270,10 @@ A cél az, hogy megfékezze a végtelen görgetést és a túlzott League of Leg
 A telepítésről és az ellenőrzésről lásd lent a hivatkozott útmutatókat.
 
 ## Verziók
+
+### 1.8.3 — 2026-12-30
+
+- **Javítás: a korlátokat a `limits.json` kézi szerkesztésével, az admin jelszó nélkül is lazítani lehetett.** Az érvényes korlátok mostantól a szolgáltatás adatbázisában vannak, a fájl csak másolat: a kézi módosításnak nincs hatása, 30 másodpercen belül visszaáll, és a tálca figyelmeztet. A korlátokat az Admin beállításokban lehet módosítani. A frissítés egyszer átveszi a meglévő korlátokat, ezért frissítés után ellenőrizd őket az Admin beállításokban.
 
 ### 1.8.2 — 2026-11-13
 

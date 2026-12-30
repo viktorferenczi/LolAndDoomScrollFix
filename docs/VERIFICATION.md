@@ -38,7 +38,7 @@ From a normal (non-administrator) Windows account.
 | A.4 | Change values (e.g. short videos 20 minutes, daily reset 04:00, weekend limit on, LoL banned hours 23-6) → Save | "The settings were saved"; `C:\ProgramData\LolScrollLimiter\limits.json` contains the new values |
 | A.5 | After 30 seconds, in the tray and in the extension's popup | The new limit and the reset rule are visible; a LoL search stops in a banned hour |
 | A.6 | Banned period with start = end ticked → Save | An error message, the file does not change |
-| A.7 | As administrator, break `limits.json` (`{ not json`), then Admin settings | A warning, the editor opens with the defaults; after saving the file is fine |
+| A.7 | As administrator, break `limits.json` (`{ not json`), then Admin settings | The editor opens with the saved limits; the service restores the file within 30 seconds |
 | A.8 | As a normal user, `Limiter.Tray.exe --admin` directly | "can only be opened with administrator rights", no editor opens |
 | A.9 | As a normal user, opening / changing `limits.json` in Windows | Access denied (not possible without the editor either) |
 | A.10 | After saving, restore the original install values, then the update button (1.4.x → newer) | The update keeps the settings saved with the editor |
@@ -140,7 +140,7 @@ node --test extension/test/*.test.js
 
 ## 2. Windows tests (LoL)
 
-A tip to speed up: as administrator set `"lolPvpMatches": 1` in `limits.json`, then back to 3 at the end.
+A tip to speed up: set the LoL limit to 1 match in the Admin settings, then back to 3 at the end.
 
 | # | Step | Expected result |
 |---|---|---|
@@ -213,4 +213,4 @@ Tip: `"shortVideoMinutes": 2`, `"facebookFeedMinutes": 2`.
 | 4.8 | (As administrator) Admin settings → Protection → Stop the protection | The tray icon turns red, "!" on the extension, everything is let through; within 5-10 s after Start the protection it recovers by itself |
 | 4.9 | (As administrator) killing the service's process, several times in a row | Windows restarts it after about 1 s every time; it recovers (a search in progress is cancelled after the restart) |
 | 4.9b | (As administrator) `Stop-Service`, `sc stop`, `sc config LolScrollLimiter start= disabled`, `sc delete LolScrollLimiter` | Access denied |
-| 4.10 | Breaking `limits.json` (as administrator) | A yellow warning, the previous limit stays |
+| 4.10 | Changing or breaking `limits.json` (as administrator), also right before killing the service | Within 30 seconds a yellow warning, the saved limits stay in effect, and the file is restored |

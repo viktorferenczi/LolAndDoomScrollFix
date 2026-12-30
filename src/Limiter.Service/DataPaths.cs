@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting.WindowsServices;
 namespace Limiter.Service;
 
 /// <summary>
-/// The data folder (%ProgramData%\LolScrollLimiter): the database and limits.json.
+/// The data folder (%ProgramData%\LolScrollLimiter): the database (with the limits in effect) and limits.json, their readable copy.
 /// When started as a service it resets the permissions on every start:
 /// only SYSTEM and administrators have access, a normal user can neither read nor write it.
 /// </summary>

@@ -2,7 +2,7 @@ using Limiter.Core;
 
 namespace Limiter.Service;
 
-/// <summary>Re-reading the limits (30 s) and deleting old records that no longer count (hourly).</summary>
+/// <summary>Re-reading the limits and reverting changes made to limits.json by hand (30 s), and deleting old records that no longer count (hourly).</summary>
 public sealed class MaintenanceService(SettingsProvider settings, UsageStore store, IClock clock, ILogger<MaintenanceService> log)
     : BackgroundService
 {

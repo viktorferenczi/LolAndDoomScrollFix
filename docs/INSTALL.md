@@ -29,7 +29,7 @@ Output in the `out\` folder:
 
 | File | Purpose |
 |---|---|
-| `LolScrollLimiter-Setup-1.8.2.exe` | Windows installer |
+| `LolScrollLimiter-Setup-1.8.3.exe` | Windows installer |
 | `extension-store.zip` | Upload to the Chrome Web Store |
 | `extension-dev.zip` | Development test version (loaded unpacked, fixed ID: `iidlgdeiobckahalgoabbobfdlefkagi`) |
 | `app\` | The program files to install |
@@ -52,7 +52,7 @@ Until the approval arrives, the development test version can be used (section 6)
 
 ## 5. Installation (production)
 
-1. Run `LolScrollLimiter-Setup-1.8.2.exe` from your own account; the trusted person types the administrator password into the UAC prompt.
+1. Run `LolScrollLimiter-Setup-1.8.3.exe` from your own account; the trusted person types the administrator password into the UAC prompt.
 2. Installation mode: **Production**.
 3. The extension ID is not asked: production mode always uses the extension published in the Chrome Web Store (`mkoeoadekdfnbjpmhiabpjlmhdoimcml`). Chrome installs it by itself within a minute or two (restart Chrome if it was open); it shows "Installed by your administrator". The finish page can open the extension's store page in Chrome.
 4. **Limits** page:
@@ -133,7 +133,7 @@ The easiest way: the **Admin settings…** button in the tray icon's menu or in 
 1. The button restarts the program with administrator rights, so Windows **asks for the administrator password** (UAC prompt). The trusted person knows it; without approval the window does not even open.
 2. Then the program asks for **the admin password** (the one set at install time). After five wrong attempts it closes; there is a one-second delay after every wrong attempt. If there is no password yet (updated from an older version, or installed silently), a new one has to be set here.
 3. The editor appears with every setting that can be given at install time: reset (rolling 24 hours / daily reset and the hour), the number of LoL matches, the minutes of short videos and the Facebook feed, weekend limit, rest-day bonus, banned hours; below them the **Extra allowance for a chosen day**. The **Change password…** button sets a new admin password.
-4. **Save**: validates the values (for an invalid value it says what to fix and does not save), then replaces `limits.json` in one step. The service picks it up within 30 seconds at the latest; no restart is needed. Usage that is already recorded counts under the new rule.
+4. **Save**: validates the values (for an invalid value it says what to fix and does not save), then stores them in the service's database and refreshes `limits.json`, its readable copy. The service picks it up within 30 seconds at the latest; no restart is needed. Usage that is already recorded counts under the new rule.
 
 #### Extra allowance for a day
 
@@ -146,13 +146,13 @@ In the **Extra allowance for a chosen day** group, choose a day, enter the extra
 - At least one value must be given (LoL: 0-100 matches, minutes: 0-1440). Extras of expired days are deleted when saving.
 - The extra is shown separately in the tray and in the extension's popup ("including +30 min extra from the admin", "+30 min extra").
 
-Security: the panel is not a new "door" to the service — it writes the same file that only administrators can access anyway, and the service has not received any new command that loosens the limits. If the program receives the `--admin` switch without elevation, it does not open.
+Security: the panel is not a new "door" to the service — it writes the same data folder that only administrators can access anyway, and the service has not received any new command that loosens the limits. If the program receives the `--admin` switch without elevation, it does not open.
 If your Windows account is not a normal but an administrator account, UAC by default only asks for approval without a password — password protection needs a normal user account (see section 1).
 
 The same can be done by running the installer again: it always overwrites the earlier values with the values of the **Limits** pages (the counters are kept).
 
-By hand: with an editor running as administrator (e.g. Notepad "Run as administrator"), edit
-`C:\ProgramData\LolScrollLimiter\limits.json`:
+The limits cannot be changed by editing a file: `C:\ProgramData\LolScrollLimiter\limits.json` is only a readable copy of the
+limits stored in the service's database. A change made to it by hand has no effect; the service reverts it within 30 seconds and shows a warning. Its contents:
 
 ```json
 {
@@ -248,7 +248,7 @@ The tray icon's menu and the "Details" window both have a **Check for updates** 
 2. If there is, it shows the new version and the changes, and asks whether to download it.
 3. On Yes it downloads the installer and **verifies its SHA-256 checksum** against the release's `SHA256SUMS.txt` (or the checksum given by GitHub). On a mismatch it deletes the file and does not start it.
 4. It starts the installer, which **asks for administrator approval** (Windows UAC). The trusted person types the administrator password here — the user alone cannot install the update, and cannot switch the limits off with it.
-5. The installer updates silently: the **settings (limits, bonus, banned hours, weekends) and the counters are kept**, and the tray application restarts. Any new settings of the new version are created with default values; if you want to change them, run the installer by hand (with the limits pages), or edit `limits.json`.
+5. The installer updates silently: the **settings (limits, bonus, banned hours, weekends) and the counters are kept**, and the tray application restarts. Any new settings of the new version are created with default values; if you want to change them, run the installer by hand (with the limits pages), or use the Admin settings.
 
 Safety rules: it only downloads from the repository's own release (https://github.com/…/releases/download/…), only offers a **strictly newer** version (no downgrade, no same version), does not install a release without a checksum, and after the download it only lets redirects go to GitHub addresses.
 Checking for updates does not affect how the limits work; if the check fails (no internet, GitHub does not respond), the program says so, and every limit keeps working.
@@ -258,10 +258,10 @@ Checking for updates does not affect how the limits work; if the check fails (no
 **Making a release (developer):** raise the version in `Directory.Build.props`, `extension/manifest.json` and `installer/LolScrollLimiter.iss`, commit and push, then:
 
 ```bash
-git tag v1.8.2 && git push origin v1.8.2
+git tag v1.8.3 && git push origin v1.8.3
 ```
 
-`.github/workflows/release.yml` builds the installer on Windows, creates `SHA256SUMS.txt`, and publishes the release (`LolScrollLimiter-Setup-1.8.2.exe`, `extension-store.zip`, `extension-dev.zip`, `SHA256SUMS.txt`).
+`.github/workflows/release.yml` builds the installer on Windows, creates `SHA256SUMS.txt`, and publishes the release (`LolScrollLimiter-Setup-1.8.3.exe`, `extension-store.zip`, `extension-dev.zip`, `SHA256SUMS.txt`).
 The file name and the tag format are fixed (`LolScrollLimiter-Setup-X.Y.Z.exe` / `vX.Y.Z`), otherwise the button does not find the installer.
 
 In production mode the Chrome extension updates itself from the Chrome Web Store; with the development test version, the unpacked extension has to be reloaded on the `chrome://extensions` page after an update.

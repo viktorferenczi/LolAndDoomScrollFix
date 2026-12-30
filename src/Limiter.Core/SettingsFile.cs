@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Limiter.Core;
 
-/// <summary>Validating, reading and safely writing limits.json (used by the admin panel).</summary>
+/// <summary>Validating, reading and safely writing limits.json, the readable copy of the limits (see <see cref="SettingsVault"/>).</summary>
 public static class SettingsFile
 {
     /// <summary>
@@ -95,7 +95,11 @@ public static class SettingsFile
     {
         var errors = Validate(settings);
         if (errors.Count > 0) throw new ArgumentException(string.Join(" ", errors), nameof(settings));
+        Write(path, settings);
+    }
 
+    internal static void Write(string path, LimitSettings settings)
+    {
         var temp = path + ".tmp-" + Guid.NewGuid().ToString("N");
         try
         {

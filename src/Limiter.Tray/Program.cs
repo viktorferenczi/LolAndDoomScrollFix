@@ -19,6 +19,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0].Equals(AdminLauncher.ImportArgument, StringComparison.OrdinalIgnoreCase))
+        {
+            Environment.Exit(AdminLauncher.ImportSettings(args[1]));
+            return;
+        }
+
         // Admin panel: a separate instance started with elevated rights (the tray application does not run in it).
         if (args.Contains(AdminLauncher.Argument, StringComparer.OrdinalIgnoreCase))
         {

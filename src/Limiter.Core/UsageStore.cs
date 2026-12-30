@@ -114,6 +114,29 @@ public sealed class UsageStore : IDisposable
         }
     }
 
+    public string? GetMeta(string key)
+    {
+        lock (_gate)
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "SELECT value FROM meta WHERE key = $k;";
+            cmd.Parameters.AddWithValue("$k", key);
+            return cmd.ExecuteScalar() as string;
+        }
+    }
+
+    public void SetMeta(string key, string value)
+    {
+        lock (_gate)
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "INSERT OR REPLACE INTO meta (key, value) VALUES ($k, $v);";
+            cmd.Parameters.AddWithValue("$k", key);
+            cmd.Parameters.AddWithValue("$v", value);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
     public void AddWebUsage(string userSid, WebCategory category, DateTimeOffset at, long milliseconds)
     {
         if (milliseconds <= 0) return;

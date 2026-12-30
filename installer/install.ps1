@@ -249,7 +249,8 @@ function BanDays([string]$Spec) {
     return $days
 }
 
-# The values chosen in the installer always override the earlier ones (the service picks them up within 30 s).
+# The values chosen in the installer always override the earlier ones. The limits in effect are in the service's database
+# (limits.json is only a copy that the service restores), so they are stored through the program.
 $limits = [ordered]@{
     resetMode           = $ResetMode
     dailyResetHour      = $DailyResetHour
@@ -270,8 +271,18 @@ if ($FacebookFeedBanDays) { $limits['facebookFeedBannedDays'] = BanDays $Faceboo
 $limitsPath = Join-Path $DataDir 'limits.json'
 if ($KeepSettings -and (Test-Path -LiteralPath $limitsPath)) {
     Step 'Update: the existing limits are kept'
-} else {
+} elseif ($KeepSettings) {
+    # Only the copy is missing: the service restores it from the database, or imports these defaults if it has no limits yet.
     [System.IO.File]::WriteAllText($limitsPath, ($limits | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+} else {
+    $importPath = Join-Path $DataDir 'limits.import.json'
+    try {
+        [System.IO.File]::WriteAllText($importPath, ($limits | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+        $proc = Start-Process -FilePath $TrayExe -ArgumentList @('--import-settings', "`"$importPath`"") -Wait -PassThru -WindowStyle Hidden
+        if ($proc.ExitCode -ne 0) { throw "Saving the limits failed (exit code: $($proc.ExitCode))." }
+    } finally {
+        Remove-Item -LiteralPath $importPath -Force -ErrorAction SilentlyContinue
+    }
 }
 Assert-Acl $limitsPath -Required $SidSystem, $SidAdmins -Forbidden $SidUsers
 

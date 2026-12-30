@@ -2,6 +2,8 @@ using Limiter.Core;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.Principal;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
 
 namespace Limiter.Tray;
 
@@ -13,6 +15,7 @@ namespace Limiter.Tray;
 public static class AdminLauncher
 {
     public const string Argument = "--admin";
+    public const string ImportArgument = "--import-settings";
     private const int ErrorCancelledByUser = 1223;
     private static string Title => Loc.T("Admin settings", "Admin beállítások");
 
@@ -45,6 +48,22 @@ public static class AdminLauncher
     {
         using var identity = WindowsIdentity.GetCurrent();
         return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    /// <summary>For the installer: stores the limits given in a file. The data folder is only writable with elevated rights.</summary>
+    public static int ImportSettings(string file)
+    {
+        try
+        {
+            var settings = LimitSettings.Parse(File.ReadAllText(file));
+            using var store = new UsageStore(SettingsVault.DatabasePathFor(SettingsPath));
+            new SettingsVault(store, SettingsPath).Save(settings);
+            return AdminGate.ExitAllowed;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or SqliteException)
+        {
+            return AdminGate.ExitFailed;
+        }
     }
 
     /// <summary>The entry point of the elevated process (<c>Limiter.Tray.exe --admin</c>).</summary>

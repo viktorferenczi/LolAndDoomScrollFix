@@ -29,7 +29,7 @@ Kimenet az `out\` mappában:
 
 | Fájl | Mire való |
 |---|---|
-| `LolScrollLimiter-Setup-1.8.2.exe` | Windows-telepítő |
+| `LolScrollLimiter-Setup-1.8.3.exe` | Windows-telepítő |
 | `extension-store.zip` | Feltöltés a Chrome Web Store-ba |
 | `extension-dev.zip` | Fejlesztői tesztverzió (kicsomagolt betöltés, fix azonosító: `iidlgdeiobckahalgoabbobfdlefkagi`) |
 | `app\` | A telepítendő programfájlok |
@@ -52,7 +52,7 @@ Amíg a jóváhagyás nincs meg, a fejlesztői tesztverzió használható (5. po
 
 ## 4. Telepítés (éles)
 
-1. Futtasd a `LolScrollLimiter-Setup-1.8.2.exe` fájlt a saját fiókodból; az UAC-ablakba a megbízható személy írja be a rendszergazdai jelszót.
+1. Futtasd a `LolScrollLimiter-Setup-1.8.3.exe` fájlt a saját fiókodból; az UAC-ablakba a megbízható személy írja be a rendszergazdai jelszót.
 2. Telepítési mód: **Éles**.
 3. A bővítményazonosítót a telepítő nem kérdezi: éles módban mindig a Chrome Web Store-ban közzétett bővítményt használja (`mkoeoadekdfnbjpmhiabpjlmhdoimcml`). A Chrome egy-két percen belül magától telepíti (ha nyitva volt, indítsd újra); „A rendszergazda telepítette” felirattal jelenik meg. A befejező oldalról megnyitható a bővítmény áruházi oldala a Chrome-ban.
 4. **Korlátok** oldal:
@@ -134,7 +134,7 @@ A legegyszerűbb: a tálcaikon menüjében vagy a „Részletek” ablakban (a �
 1. A gomb újraindítja a programot rendszergazdai jogosultsággal, ezért a Windows **bekéri a rendszergazdai jelszót** (UAC-ablak). A jelszót a megbízható személy ismeri; jóváhagyás nélkül az ablak meg sem nyílik.
 2. Ezután a program **az admin jelszót** kéri (amit a telepítéskor adtak meg). Öt hibás próbálkozás után bezárul; minden hibás próba után egy másodperc várakozás van. Ha még nincs jelszó (régebbi verzióról frissítettek, vagy csendesen telepítettek), itt kell újat megadni.
 3. Megjelenik a szerkesztő minden, a telepítéskor megadható beállítással: visszaállítás (gördülő 24 óra / napi nullázás és az óra), a LoL-meccsek száma, a rövid videók és a Facebook-hírfolyam percei, hétvégi korlát, pihenőnap-jutalom, tiltott órák; alattuk az **Extra keret egy kiválasztott napra**. A **Jelszó módosítása…** gomb új admin jelszót állít be.
-4. **Mentés**: az értékeket ellenőrzi (hibás érték esetén kiírja, mit javíts, és nem ment), majd egy lépésben cseréli a `limits.json`-t. A szolgáltatás legkésőbb 30 másodpercen belül átveszi; újraindítás nem kell. A már rögzített használat az új szabály szerint számít.
+4. **Mentés**: az értékeket ellenőrzi (hibás érték esetén kiírja, mit javíts, és nem ment), majd a szolgáltatás adatbázisába menti, és frissíti az olvasható másolatát, a `limits.json`-t. A szolgáltatás legkésőbb 30 másodpercen belül átveszi; újraindítás nem kell. A már rögzített használat az új szabály szerint számít.
 
 #### Extra keret egy napra
 
@@ -147,13 +147,13 @@ Az **Extra keret egy kiválasztott napra** csoportban válassz napot, add meg az
 - Legalább egy értéket meg kell adni (LoL: 0–100 meccs, perc: 0–1440). A lejárt napok extrái mentéskor törlődnek.
 - A tálcán és a bővítmény felugró ablakában az extra külön látszik („ebből +30 perc admin által adott extra”, „+30 p extra”).
 
-Biztonság: a felület nem új „kapu” a szolgáltatáshoz — ugyanazt a fájlt írja, amelyhez amúgy csak a rendszergazdák férnek hozzá, és a szolgáltatás nem kapott új, korlátozást lazító parancsot. Ha a program emelés nélkül kapja az `--admin` kapcsolót, nem nyílik meg.
+Biztonság: a felület nem új „kapu” a szolgáltatáshoz — ugyanabba az adatmappába ír, amelyhez amúgy csak a rendszergazdák férnek hozzá, és a szolgáltatás nem kapott új, korlátozást lazító parancsot. Ha a program emelés nélkül kapja az `--admin` kapcsolót, nem nyílik meg.
 Ha a Windows-fiókod nem normál, hanem rendszergazdai fiók, az UAC alapértelmezésben csak jóváhagyást kér jelszó nélkül — a jelszóvédelemhez normál felhasználói fiók kell (lásd 1. pont).
 
 Ugyanez a telepítő újrafuttatásával is megtehető: a **Korlátok** oldalak értékeivel mindig felülírja a korábbiakat (a számlálók megmaradnak).
 
-Kézzel: rendszergazdai jogú szerkesztővel (pl. Jegyzettömb „Futtatás rendszergazdaként”) szerkeszd a
-`C:\ProgramData\LolScrollLimiter\limits.json` fájlt:
+A korlátok fájl szerkesztésével nem módosíthatók: a `C:\ProgramData\LolScrollLimiter\limits.json` csak olvasható másolata a
+szolgáltatás adatbázisában tárolt korlátoknak. A kézi módosításnak nincs hatása; a szolgáltatás 30 másodpercen belül visszaállítja, és figyelmeztet. A tartalma:
 
 ```json
 {
@@ -245,7 +245,7 @@ A tálcaikon menüjében és a „Részletek” ablakban is van **Frissítések 
 2. Ha van, kiírja az új verziót és a változásokat, és rákérdez, letöltse-e.
 3. Igen esetén letölti a telepítőt, és **ellenőrzi az SHA-256 ellenőrzőösszegét** a kiadáshoz tartozó `SHA256SUMS.txt` (vagy a GitHub által adott összeg) alapján. Eltérés esetén törli a fájlt, és nem indítja el.
 4. Elindítja a telepítőt, ami **rendszergazdai jóváhagyást kér** (Windows UAC). Ide a megbízható személy írja be a rendszergazdai jelszót — a felhasználó önmagában nem tudja telepíteni a frissítést, és ezzel a korlátozásokat sem tudja kikapcsolni.
-5. A telepítő csendben frissít: a **beállítások (korlátok, jutalom, tiltott órák, hétvége) és a számlálók megmaradnak**, a tálcaalkalmazás újraindul. Az új verzió esetleges új beállításai alapértékkel jönnek létre; ha ezeket állítani akarod, futtasd a telepítőt kézzel (a korlátok oldalakkal), vagy szerkeszd a `limits.json`-t.
+5. A telepítő csendben frissít: a **beállítások (korlátok, jutalom, tiltott órák, hétvége) és a számlálók megmaradnak**, a tálcaalkalmazás újraindul. Az új verzió esetleges új beállításai alapértékkel jönnek létre; ha ezeket állítani akarod, futtasd a telepítőt kézzel (a korlátok oldalakkal), vagy használd az Admin beállításokat.
 
 Biztonsági szabályok: csak a tároló saját kiadásából tölt le (https://github.com/…/releases/download/…), csak **szigorúan újabb** verziót ajánl (visszalépést és azonos verziót nem), ellenőrzőösszeg nélküli kiadást nem telepít, és a letöltés után is csak GitHub-címre engedi az átirányítást.
 A frissítés keresése nem érinti a korlátozások működését; ha a keresés nem sikerül (nincs net, a GitHub nem válaszol), a program ezt jelzi, és minden korlát tovább működik.
@@ -255,10 +255,10 @@ A frissítés keresése nem érinti a korlátozások működését; ha a keresé
 **Kiadás készítése (fejlesztő):** emeld a verziót a `Directory.Build.props`, az `extension/manifest.json` és az `installer/LolScrollLimiter.iss` fájlban, commit és push, majd:
 
 ```bash
-git tag v1.8.2 && git push origin v1.8.2
+git tag v1.8.3 && git push origin v1.8.3
 ```
 
-A `.github/workflows/release.yml` Windows alatt lefordítja a telepítőt, elkészíti a `SHA256SUMS.txt`-t, és közzéteszi a kiadást (`LolScrollLimiter-Setup-1.8.2.exe`, `extension-store.zip`, `extension-dev.zip`, `SHA256SUMS.txt`).
+A `.github/workflows/release.yml` Windows alatt lefordítja a telepítőt, elkészíti a `SHA256SUMS.txt`-t, és közzéteszi a kiadást (`LolScrollLimiter-Setup-1.8.3.exe`, `extension-store.zip`, `extension-dev.zip`, `SHA256SUMS.txt`).
 A fájlnév és a címke formátuma kötött (`LolScrollLimiter-Setup-X.Y.Z.exe` / `vX.Y.Z`), különben a gomb nem találja a telepítőt.
 
 A Chrome-bővítmény éles módban a Chrome Web Store-ból magától frissül; a fejlesztői tesztverziónál a frissítés után a `chrome://extensions` oldalon újra be kell tölteni a kicsomagolt bővítményt.

@@ -264,6 +264,19 @@ Write-Host '== Service and the new extra'
 $svc = Get-Service LolScrollLimiter
 Check ($svc.Status -eq 'Running') 'The service keeps running after saving'
 
+# ---------------------------------------------------------------- 4a. limits.json edited by hand
+Write-Host '== limits.json edited by hand'
+$edited = Get-Content $limitsPath -Raw | ConvertFrom-Json
+$expected = $edited.lolPvpMatches
+$edited.lolPvpMatches = 999
+[System.IO.File]::WriteAllText($limitsPath, ($edited | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+Start-Sleep -Seconds 35
+Check ((Get-Content $limitsPath -Raw | ConvertFrom-Json).lolPvpMatches -eq $expected) 'A change made to limits.json by hand is reverted'
+[System.IO.File]::WriteAllText($limitsPath, ($edited | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+Stop-Process -Name Limiter.Service -Force
+Start-Sleep -Seconds 8
+Check ((Get-Content $limitsPath -Raw | ConvertFrom-Json).lolPvpMatches -eq $expected) 'It is also reverted when the service is killed and restarts'
+
 # ---------------------------------------------------------------- 4b. protection against stopping and killing
 Write-Host '== Protection of the service'
 Start-Sleep -Seconds 3

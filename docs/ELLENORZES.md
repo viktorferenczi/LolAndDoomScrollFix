@@ -38,7 +38,7 @@ Normál (nem rendszergazdai) Windows-fiókból.
 | A.4 | Értékek átírása (pl. rövid videó 20 perc, napi nullázás 04:00, hétvégi korlát be, LoL tiltott órák 23–6) → Mentés | „A beállítások mentve”; `C:\ProgramData\LolScrollLimiter\limits.json` az új értékeket tartalmazza |
 | A.5 | 30 másodperc után a tálcán és a bővítmény felugró ablakában | Az új keret és a visszaállítási szabály látszik; a LoL-keresés tiltott órában leáll |
 | A.6 | Tiltott időszak kezdete = vége bejelölve → Mentés | Hibaüzenet, a fájl nem változik |
-| A.7 | Rendszergazdaként a `limits.json`-t elrontva (`{ nem json`), majd Admin beállítások | Figyelmeztetés, az alapértékekkel nyílik a szerkesztő; mentés után a fájl rendben van |
+| A.7 | Rendszergazdaként a `limits.json`-t elrontva (`{ nem json`), majd Admin beállítások | A szerkesztő a mentett korlátokkal nyílik; a szolgáltatás 30 másodpercen belül helyreállítja a fájlt |
 | A.8 | Normál felhasználóként közvetlenül `Limiter.Tray.exe --admin` | „csak rendszergazdai jogosultsággal nyitható meg”, nem nyílik szerkesztő |
 | A.9 | Normál felhasználóként a `limits.json` megnyitása / módosítása a Windowsban | Hozzáférés megtagadva (a szerkesztő nélkül sem lehet) |
 | A.10 | Mentés után az eredeti telepítési értékekre visszaállítva, majd frissítés gomb (1.4.x → újabb) | A frissítés megtartja a szerkesztővel mentett beállításokat |
@@ -137,7 +137,7 @@ A `.github/workflows/e2e-windows.yml` (küldés a `ci/e2e` ágra, vagy kézi ind
 
 ## 2. Windowsos próbák (LoL)
 
-Tipp a gyorsításhoz: rendszergazdaként állítsd a `limits.json`-ban `"lolPvpMatches": 1` értékre, majd a végén vissza 3-ra.
+Tipp a gyorsításhoz: az Admin beállításokban állítsd a LoL-keretet 1 meccsre, majd a végén vissza 3-ra.
 
 | # | Lépés | Elvárt eredmény |
 |---|---|---|
@@ -210,4 +210,4 @@ Tipp: `"shortVideoMinutes": 2`, `"facebookFeedMinutes": 2`.
 | 4.8 | (Rendszergazdaként) Admin beállítások → Védelem → Védelem leállítása | Tálcaikon piros, a bővítményen „!”, minden enged; a Védelem indítása után 5–10 mp-en belül magától helyreáll |
 | 4.9 | (Rendszergazdaként) a szolgáltatás folyamatának leölése, többször egymás után | A Windows minden alkalommal kb. 1 mp múlva újraindítja; helyreáll (a folyamatban lévő keresést az újraindulás után megszakítja) |
 | 4.9b | (Rendszergazdaként) `Stop-Service`, `sc stop`, `sc config LolScrollLimiter start= disabled`, `sc delete LolScrollLimiter` | Hozzáférés megtagadva |
-| 4.10 | `limits.json` elrontása (rendszergazdaként) | Sárga figyelmeztetés, az előző korlát marad |
+| 4.10 | `limits.json` módosítása vagy elrontása (rendszergazdaként), közvetlenül a szolgáltatás kilövése előtt is | 30 másodpercen belül sárga figyelmeztetés, a mentett korlátok maradnak érvényben, a fájl helyreáll |

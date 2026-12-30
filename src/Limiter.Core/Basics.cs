@@ -172,7 +172,7 @@ public sealed record DayGrant
     };
 }
 
-/// <summary>The limits the administrator can change (limits.json; filled in by the installer).</summary>
+/// <summary>The limits the administrator can change (filled in by the installer; limits.json is their copy).</summary>
 public sealed record LimitSettings
 {
     public ResetMode ResetMode { get; init; } = ResetMode.Rolling;
